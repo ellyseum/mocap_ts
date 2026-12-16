@@ -1,15 +1,11 @@
 # mocap-ts
 
-**Video → BVH motion capture, in pure TypeScript.**
-
-Drop in a video (or a YouTube URL), get out a `.bvh` file you can drag into Blender, Maya, MotionBuilder, or any DCC tool that understands BVH. No Python, no C++ build chain, no fragile native pipeline — just Node 20+ and ffmpeg.
-
 [![CI](https://github.com/ellyseum/mocap_ts/actions/workflows/ci.yml/badge.svg)](https://github.com/ellyseum/mocap_ts/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/github/license/ellyseum/mocap_ts)](./LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Tests](https://img.shields.io/badge/tests-88%20passing-success.svg)](./test)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#contributing)
+
+Video to BVH motion capture in pure TypeScript. It decodes a video file, frame directory or URL with ffmpeg, estimates body and hand keypoints with TensorFlow.js pose detection, smooths them, calibrates a skeleton to the subject, solves per-frame joint rotations with quaternion IK, and writes a `.bvh` file that Blender, Maya, MotionBuilder and other DCC tools import. The pipeline needs Node 20+ and ffmpeg; no Python or C++ toolchain.
 
 ---
 
@@ -42,7 +38,9 @@ Most open-source mocap pipelines (FrankMocap, VIBE, EasyMocap) carry heavy ML st
 ## Install
 
 ```bash
-# Requires: Node ≥20, ffmpeg, (optional) yt-dlp for URL inputs
+# Requires: Node ≥20, pnpm 9, ffmpeg, (optional) yt-dlp for URL inputs
+git clone https://github.com/ellyseum/mocap_ts.git
+cd mocap_ts
 pnpm install
 pnpm run build
 ```
@@ -56,10 +54,10 @@ pnpm run build
 ### CLI
 
 ```bash
-mocap-ts --input video.mp4 --output dance.bvh
-mocap-ts -i ./frames/                       # frame directory
-mocap-ts -i https://www.youtube.com/watch?v=dQw4w9WgXcQ
-mocap-ts -i video.mp4 --fps 30 --no-hands --smoothing 0.5 -v
+node dist/cli.js --input video.mp4 --output dance.bvh
+node dist/cli.js -i ./frames/                       # frame directory
+node dist/cli.js -i https://www.youtube.com/watch?v=dQw4w9WgXcQ
+node dist/cli.js -i video.mp4 --fps 30 --no-hands --smoothing 0.5 -v
 ```
 
 | Flag | Default | Description |
@@ -87,17 +85,17 @@ await runPipeline({
 
 ### Preview in Blender
 
-A helper Python script ships with the repo for visual QA — it imports a BVH and rigs a stick-figure mesh deformed by the armature.
+`render_bvh.py` imports a BVH into Blender and renders it to image frames for visual QA.
 
 ```bash
-blender --python render_bvh.py -- dance.bvh
+blender -b --python render_bvh.py -- --input dance.bvh --output_dir frames/
 ```
 
 ## Development
 
 ```bash
 pnpm run build       # tsc
-pnpm test            # vitest run (88 tests)
+pnpm test            # vitest run
 pnpm run test:watch  # vitest watch mode
 ```
 
@@ -120,7 +118,7 @@ src/
 ├── math/               # vector3, matrix, quaternion primitives
 └── export/bvh.ts       # BVH writer
 
-test/                   # 88 tests, ~1.3k lines, ~1:1 with src
+test/                   # vitest suites for math, smoother, mapping, IK, BVH, decoder, pipeline
 render_bvh.py           # Blender preview script (not part of pipeline)
 ```
 
@@ -136,14 +134,10 @@ Math and pure-function modules (`vector3`, `quaternion`, `smoother`, `bvh`, `map
 - [ ] WebGPU backend for browser-side inference
 - [ ] Foot contact detection + ground-locking
 
-## Contributing
-
-PRs welcome. Please:
-
-1. Open an issue first for non-trivial changes.
-2. Run `pnpm test` and `pnpm run build` before submitting.
-3. Add tests for new behavior — the coverage bar is roughly 1:1 with source LOC.
-
 ## License
 
-[MIT](./LICENSE) © 2026 Jocelyn Ellyse
+[MIT](./LICENSE) © 2026 Jocelyn Ellyse / Ellyseum
+
+---
+
+By [Ellyseum](https://github.com/ellyseum). This repository does not accept outside contributions; issues are welcome.
